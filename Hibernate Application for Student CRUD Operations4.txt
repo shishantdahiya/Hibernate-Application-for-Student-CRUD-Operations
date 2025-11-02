@@ -1,0 +1,87 @@
+package com.example.hibernatecrud;
+
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import java.util.List;
+
+public class StudentCRUDApp {
+
+public static void main(String[] args) {
+
+// CREATE operation
+createStudent("Amit Sharma", "Java", 22);
+createStudent("Neha Verma", "Spring Boot", 21);
+
+// READ operation
+System.out.println("\nAll Students:");
+readStudents();
+
+// UPDATE operation
+updateStudent(1, "Advanced Java");
+
+// DELETE operation
+deleteStudent(2);
+
+// Final Display
+System.out.println("\nAfter Update and Delete:");
+readStudents();
+}
+
+// CREATE
+public static void createStudent(String name, String course, int age) {
+Session session = HibernateUtil.getSessionFactory().openSession();
+Transaction tx = session.beginTransaction();
+
+Student student = new Student(name, course, age);
+session.save(student);
+
+tx.commit();
+session.close();
+System.out.println("Student saved: " + student);
+}
+
+// READ
+public static void readStudents() {
+Session session = HibernateUtil.getSessionFactory().openSession();
+List<Student> students = session.createQuery("from Student", Student.class).list();
+for (Student s : students) {
+System.out.println(s);
+}
+session.close();
+}
+
+// UPDATE
+public static void updateStudent(int id, String newCourse) {
+Session session = HibernateUtil.getSessionFactory().openSession();
+Transaction tx = session.beginTransaction();
+
+Student student = session.get(Student.class, id);
+if (student != null) {
+student.setCourse(newCourse);
+session.update(student);
+System.out.println("Updated Student: " + student);
+} else {
+System.out.println("Student with ID " + id + " not found.");
+}
+
+tx.commit();
+session.close();
+}
+
+// DELETE
+public static void deleteStudent(int id) {
+Session session = HibernateUtil.getSessionFactory().openSession();
+Transaction tx = session.beginTransaction();
+
+Student student = session.get(Student.class, id);
+if (student != null) {
+session.delete(student);
+System.out.println("Deleted Student with ID: " + id);
+} else {
+System.out.println("Student with ID " + id + " not found.");
+}
+
+tx.commit();
+session.close();
+}
+}
